@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  
+  --color-inss-navy: #003366;
+  --color-inss-blue: #0056b3;
+  --color-inss-amber: #ffcc00;
+  --color-inss-light: #f8fafc;
+  --color-inss-gray: #e2e8f0;
+}
+
+@layer base {
+  body {
+    @apply bg-inss-light text-slate-900 antialiased;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-inss-light text-slate-900 antialiased;
+  }
+
+  /* --- Personalização da Barra de Rolagem --- */
+  
+  /* Largura da barra */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* Fundo da barra (Track) */
+  ::-webkit-scrollbar-track {
+    background: var(--color-inss-navy);
+  }
+
+  /* O "Puxador" da barra (Thumb) em Dourado */
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-inss-amber);
+    border-radius: 10px;
+    border: 2px solid var(--color-inss-navy); /* Cria um espaçamento elegante */
+  }
+
+  /* Cor ao passar o mouse */
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e6b800; /* Um tom de dourado levemente mais escuro */
+  }
+
+  /* Suporte para Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-inss-amber) var(--color-inss-navy);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 204, 0, 0.3);
+    border-radius: 10px;
+    border: none;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 204, 0, 0.5);
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Monitor INSS: Transparência",
+  "description": "Aplicativo independente para consulta de filas, tempo de espera e fiscalização cidadã das agências do INSS em todo o Brasil.",
+  "requestFramePermissions": []
+}

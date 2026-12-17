@@ -1,0 +1,637 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import {
+  MapPin,
+  Clock,
+  Users,
+  TrendingDown,
+  TrendingUp,
+  Info,
+  Activity,
+  ThumbsUp,
+  ExternalLink,
+  Menu,
+  X,
+  LayoutDashboard,
+  Search,
+  RefreshCw
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ImpostometroSection } from './components/ImpostometroSection';
+import { InssAnalyticsSection } from './components/InssAnalyticsSection';
+import { MOCK_AGENCIES, PRAZO_LEGAL_DIAS } from './data/mockData';
+
+interface LiveArticle {
+  title: string;
+  url: string;
+  source: string;
+  pubDate: string;
+  timestamp: number;
+}
+
+const formatPubDate = (raw: string, ts: number) => {
+  if (!ts && !raw) return 'Recente';
+  const d = ts ? new Date(ts) : new Date(raw);
+  if (isNaN(d.getTime())) return 'Recente';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
+const LivePressHighlightCard = () => {
+  const [articles, setArticles] = useState<LiveArticle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const fetchArticles = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const resp = await fetch(`/api/inss/materias?_t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('Falha ao buscar matérias');
+      const data = await resp.json();
+      setArticles(Array.isArray(data.items) ? data.items : []);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchArticles();
+  }, [fetchArticles]);
+
+  const featured = articles[0];
+  const others = articles.slice(1, 5);
+
+  return (
+    <div className="p-6 md:p-8 bg-[#003366] border border-blue-800 rounded-[1.5rem] md:rounded-[2rem] shadow-xl space-y-6">
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+        <div className="p-3 bg-white/10 rounded-2xl border border-white/10 shrink-0">
+          <Info className="w-8 h-8 text-[#ffcc00]" />
+        </div>
+
+        <div className="flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-blue-200/80 font-semibold">
+            <span>Cobertura Atualizada da Imprensa</span>
+            {featured && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#ffcc00]">
+                  {featured.source} ({formatPubDate(featured.pubDate, featured.timestamp)})
+                </span>
+              </>
+            )}
+          </div>
+
+          {loading && !featured ? (
+            <div className="space-y-2 py-1">
+              <div className="h-5 w-3/4 bg-white/15 rounded animate-pulse" />
+              <div className="h-4 w-1/2 bg-white/10 rounded animate-pulse" />
+            </div>
+          ) : featured ? (
+            <h4 className="font-black text-white text-base md:text-xl leading-snug">
+              {featured.title}
+            </h4>
+          ) : (
+            <h4 className="font-black text-white text-base md:text-lg">
+              {error
+                ? 'Não foi possível carregar as matérias recentes no momento.'
+                : 'Consulte a cobertura atualizada sobre a fila e benefícios do INSS.'}
+            </h4>
+          )}
+
+          <p className="text-xs text-blue-200/75">
+            Matérias carregadas ao vivo do Poder360 e da imprensa nacional (últimos 30 dias, sem cache).
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={fetchArticles}
+            disabled={loading}
+            className="flex items-center justify-center gap-1.5 px-4 py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white rounded-xl border border-white/10 transition-all font-bold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            <span>Atualizar</span>
+          </button>
+          <a
+            href={featured ? featured.url : 'https://www.poder360.com.br/tag/inss/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 md:flex-initial flex items-center justify-center gap-2 px-5 py-3 bg-[#ffcc00] hover:bg-amber-300 text-[#003366] rounded-xl transition-all font-black text-xs uppercase tracking-widest"
+          >
+            <span>Ler Matéria</span>
+            <ExternalLink size={14} />
+          </a>
+        </div>
+      </div>
+
+      {others.length > 0 && (
+        <div className="pt-4 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3">
+          {others.map((art) => (
+            <a
+              key={art.url}
+              href={art.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors flex items-start justify-between gap-3 group"
+            >
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-white group-hover:text-[#ffcc00] transition-colors leading-snug">
+                  {art.title}
+                </p>
+                <span className="text-[11px] text-blue-200/75 block">
+                  {art.source} · {formatPubDate(art.pubDate, art.timestamp)}
+                </span>
+              </div>
+              <ExternalLink size={13} className="text-blue-200/60 group-hover:text-[#ffcc00] shrink-0 mt-0.5" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const normalizeText = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+// --- Componente de Ranking de Cidades e Consulta Regional ---
+const RankingSection = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeQuery, setActiveQuery] = useState('São Paulo');
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  const highGrowth = [
+    { city: 'São Paulo, SP', searchKey: 'São Paulo', growth: '+12.4%' },
+    { city: 'Rio de Janeiro, RJ', searchKey: 'Rio de Janeiro', growth: '+10.8%' },
+    { city: 'Belo Horizonte, MG', searchKey: 'Belo Horizonte', growth: '+9.5%' },
+    { city: 'Salvador, BA', searchKey: 'Salvador', growth: '+8.2%' },
+    { city: 'Fortaleza, CE', searchKey: 'Fortaleza', growth: '+7.9%' },
+  ];
+
+  const lowGrowth = [
+    { city: 'Curitiba, PR', searchKey: 'Curitiba', growth: '-5.2%' },
+    { city: 'Porto Alegre, RS', searchKey: 'Porto Alegre', growth: '-4.8%' },
+    { city: 'Florianópolis, SC', searchKey: 'Florianópolis', growth: '-4.1%' },
+    { city: 'Vitória, ES', searchKey: 'Vitória', growth: '-3.5%' },
+    { city: 'Goiânia, GO', searchKey: 'Goiânia', growth: '-2.9%' },
+  ];
+
+  const selectCity = (cityName: string) => {
+    setSearchTerm(cityName);
+    setActiveQuery(cityName);
+    searchBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setActiveQuery(searchTerm.trim());
+  };
+
+  const rawQuery = normalizeText(activeQuery);
+  const queryTokens = rawQuery.replace(/,/g, ' ').split(/\s+/).filter(Boolean);
+  const filteredAgencies = queryTokens.length
+    ? MOCK_AGENCIES.filter((ag) => {
+        const ufNorm = normalizeText(ag.uf);
+        const estadoNorm = normalizeText(ag.estado_nome);
+        const municipioNorm = normalizeText(ag.nome_municipio);
+        const searchable = normalizeText(
+          `${ag.nome_municipio} ${ag.uf} ${ag.estado_nome} ${ag.regiao} ${ag.bairro} ${ag.endereco}`
+        );
+        return queryTokens.every((token) =>
+          token.length <= 2
+            ? ufNorm === token || estadoNorm.startsWith(token) || municipioNorm.startsWith(token)
+            : searchable.includes(token)
+        );
+      })
+    : MOCK_AGENCIES.slice(0, 8);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+      <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all group">
+        <div className="flex items-center justify-between mb-8">
+          <h3 className="text-xl font-black text-slate-900 flex items-center gap-3 uppercase italic tracking-tighter">
+            <div className="p-2 bg-rose-100 rounded-xl">
+              <TrendingUp className="text-rose-600" size={24} />
+            </div>
+            Maiores Crescimentos
+          </h3>
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Clique para consultar</span>
+        </div>
+        <div className="space-y-3">
+          {highGrowth.map((item, idx) => (
+            <motion.button
+              type="button"
+              key={idx}
+              whileHover={{ x: 6 }}
+              onClick={() => selectCity(item.searchKey)}
+              className="w-full flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-rose-50 hover:border-rose-200 transition-all cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-4">
+                <span className="w-8 h-8 flex items-center justify-center bg-white rounded-lg text-xs font-black text-slate-400 border border-slate-200">{idx + 1}</span>
+                <span className="font-bold text-slate-700">{item.city}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TrendingUp size={16} className="text-rose-600" />
+                <span className="font-black text-rose-600 text-lg tabular-nums">{item.growth}</span>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all group">
+        <div className="flex items-center justify-between mb-8">
+          <h3 className="text-xl font-black text-slate-900 flex items-center gap-3 uppercase italic tracking-tighter">
+            <div className="p-2 bg-emerald-100 rounded-xl">
+              <TrendingDown className="text-emerald-600" size={24} />
+            </div>
+            Melhores Desempenhos
+          </h3>
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Clique para consultar</span>
+        </div>
+        <div className="space-y-3">
+          {lowGrowth.map((item, idx) => (
+            <motion.button
+              type="button"
+              key={idx}
+              whileHover={{ x: 6 }}
+              onClick={() => selectCity(item.searchKey)}
+              className="w-full flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-emerald-50 hover:border-emerald-200 transition-all cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-4">
+                <span className="w-8 h-8 flex items-center justify-center bg-white rounded-lg text-xs font-black text-slate-400 border border-slate-200">{idx + 1}</span>
+                <span className="font-bold text-slate-700">{item.city}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TrendingDown size={16} className="text-emerald-600" />
+                <span className="font-black text-emerald-600 text-lg tabular-nums">{item.growth}</span>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      {/* CONSULTA POR CIDADE E AGÊNCIAS */}
+      <div ref={searchBoxRef} className="lg:col-span-2 bg-[#003366] p-8 md:p-10 rounded-[2.5rem] shadow-2xl text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 blur-[100px] rounded-full -mr-32 -mt-32" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-400/10 blur-[100px] rounded-full -ml-32 -mb-32" />
+
+        <div className="max-w-4xl mx-auto space-y-6 relative z-10">
+          <div className="text-center space-y-3">
+            <h3 className="text-2xl md:text-4xl font-black italic uppercase tracking-tighter">Pesquise sua Cidade, Estado ou Região</h3>
+            <div className="h-1.5 w-24 bg-amber-400 mx-auto rounded-full" />
+            <p className="text-blue-100 text-sm md:text-base font-medium">
+              Consulte unidades reais do INSS por município, estado ou região e compare o tempo estimado com o prazo legal de 45 dias.
+            </p>
+          </div>
+
+          <form onSubmit={handleSearchSubmit} className="relative flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-white/40" size={20} />
+              <input
+                type="text"
+                placeholder="Ex: Paraíba, Nordeste, João Pessoa, Recife, São Paulo..."
+                className="w-full pl-14 pr-5 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:ring-4 focus:ring-amber-400/50 transition-all text-base font-bold"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-8 py-4 bg-amber-400 text-[#003366] font-black rounded-2xl hover:bg-amber-300 transition-all shadow-lg shadow-amber-400/20 text-sm uppercase tracking-widest cursor-pointer shrink-0"
+            >
+              Consultar
+            </button>
+          </form>
+
+          {/* Atalhos rápidos */}
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-blue-200">
+            <span className="text-blue-300/70 font-semibold">Consultas rápidas:</span>
+            {['Paraíba', 'Nordeste', 'Recife', 'Salvador', 'São Paulo', 'Rio de Janeiro', 'Curitiba'].map((city) => (
+              <button
+                type="button"
+                key={city}
+                onClick={() => selectCity(city)}
+                className={`font-semibold hover:text-amber-300 hover:underline cursor-pointer ${
+                  normalizeText(activeQuery) === normalizeText(city) ? 'text-amber-300 underline' : ''
+                }`}
+              >
+                {city}
+              </button>
+            ))}
+          </div>
+
+          {/* Tabela/Lista de Resultados das Agências */}
+          <div className="bg-white/10 border border-white/15 rounded-2xl overflow-hidden backdrop-blur-sm">
+            <div className="px-5 py-3 bg-white/5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {activeQuery
+                  ? `Agências encontradas para "${activeQuery}" (${filteredAgencies.length})`
+                  : `Principais agências de referência (${filteredAgencies.length})`}
+              </span>
+              <span className="text-blue-200/80">
+                Unidades reais de referência · Tempos estimados (Dataprev sem API pública por agência)
+              </span>
+            </div>
+
+            {filteredAgencies.length > 0 ? (
+              <div className="divide-y divide-white/10">
+                {filteredAgencies.map((ag) => {
+                  const isOverdue = ag.tempo_medio_dias > PRAZO_LEGAL_DIAS;
+                  return (
+                    <div
+                      key={ag.cod_agencia}
+                      className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/5 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-bold text-white">
+                          <span>APS {ag.bairro}</span>
+                          <span aria-hidden="true" className="text-white/40">·</span>
+                          <span className="text-blue-200 font-medium">
+                            {ag.nome_municipio}, {ag.estado_nome} ({ag.uf})
+                          </span>
+                          <span aria-hidden="true" className="text-white/40">·</span>
+                          <span className="text-xs text-amber-300/90 font-semibold">{ag.regiao}</span>
+                        </div>
+                        <p className="text-xs text-blue-100/80">
+                          {ag.endereco}
+                        </p>
+                        <p className="text-[11px] text-blue-200/70 font-mono tabular-nums">
+                          Cód. {ag.cod_agencia} · {ag.qtd_pendente.toLocaleString('pt-BR')} pedidos pendentes (est.)
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4">
+                        <div className="text-left sm:text-right">
+                          <span
+                            className={`text-sm font-black font-mono tabular-nums block ${
+                              isOverdue ? 'text-amber-300' : 'text-emerald-300'
+                            }`}
+                          >
+                            {ag.tempo_medio_dias} dias
+                          </span>
+                          <span className="text-[11px] text-blue-200/80">
+                            {isOverdue ? 'Acima do prazo legal' : 'Dentro do prazo (45d)'}
+                          </span>
+                        </div>
+                        <a
+                          href={`https://www.google.com/maps/search/${encodeURIComponent(
+                            `Agencia INSS ${ag.endereco} ${ag.nome_municipio} ${ag.uf}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 bg-white/10 hover:bg-amber-400 hover:text-[#003366] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
+                        >
+                          <MapPin size={13} />
+                          <span>Mapa</span>
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="p-8 text-center space-y-3">
+                <p className="text-sm font-semibold text-blue-100">
+                  Nenhuma agência encontrada na base local para &ldquo;{activeQuery}&rdquo;.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => selectCity('')}
+                    className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    Limpar busca
+                  </button>
+                  <a
+                    href={`https://www.google.com/maps/search/${encodeURIComponent(`Agencia INSS ${activeQuery}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-amber-400 text-[#003366] rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span>Buscar no Google Maps</span>
+                    <ExternalLink size={12} />
+                  </a>
+                  <a
+                    href="https://www.gov.br/inss/pt-br/canais_atendimento"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span>Canais oficiais INSS</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+// --- Componente de Card de Estatística ---
+const StatCard = ({ title, value, subtitle, icon: Icon, trend, sourceLabel, sourceUrl }: {
+  title: string;
+  value: string | number;
+  subtitle: string;
+  icon: any;
+  trend?: number;
+  sourceLabel?: string;
+  sourceUrl?: string;
+}) => {
+  const isAgenciaCard = title.toLowerCase().includes("agência");
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between min-h-[180px]"
+    >
+      <div className="flex justify-between items-start mb-4">
+        <div className="p-2 bg-slate-50 text-slate-400 rounded-xl shadow-sm border border-slate-100">
+          <Icon size={20} />
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isAgenciaCard ? (
+            <a
+              href="https://www.google.com/maps/search/agencia+inss"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-600 hover:text-white transition-all border border-emerald-100 shadow-sm group"
+            >
+              <MapPin size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-tight">Ver Mapa</span>
+            </a>
+          ) : (
+            trend !== undefined && (
+              <div className={`flex items-center text-xs font-bold ${trend < 0 ? 'text-emerald-600' : 'text-rose-600'} bg-slate-50 px-2 py-1 rounded-md border border-slate-100`}>
+                {trend < 0 ? <TrendingDown size={14} className="mr-1" /> : <TrendingUp size={14} className="mr-1" />}
+                {Math.abs(trend)}%
+              </div>
+            )
+          )}
+        </div>
+      </div>
+      
+      <div className="space-y-1">
+        <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{title}</h3>
+        <div className="flex items-baseline">
+          <span className="text-3xl font-black text-slate-900 tracking-tighter tabular-nums">{value}</span>
+        </div>
+        <p className="text-xs text-slate-400 font-medium">{subtitle}</p>
+      </div>
+
+      {sourceLabel && sourceUrl && (
+        <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span className="text-[11px] text-slate-400 font-medium shrink-0">Fonte:</span>
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-bold text-[#003366] hover:text-[#0056b3] hover:underline flex items-center gap-1 truncate"
+            title={`Abrir fonte: ${sourceLabel}`}
+          >
+            <span className="truncate">{sourceLabel}</span>
+            <ExternalLink size={11} className="shrink-0" />
+          </a>
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+export default function App() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  return (
+    <div className="h-screen w-screen bg-slate-50 flex flex-col md:flex-row font-sans overflow-hidden">
+      
+      {/* HEADER MOBILE */}
+      <div className="md:hidden bg-[#003366] text-white p-4 flex items-center shrink-0 z-50 shadow-lg">
+        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 bg-white/10 rounded-lg mr-4">
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+        <div className="flex items-center gap-2">
+          <Activity className="text-[#ffcc00]" size={24} />
+          <span className="font-black uppercase tracking-tighter">Monitor</span>
+        </div>
+      </div>
+
+      {/* SIDEBAR RESTAURADA */}
+      <AnimatePresence>
+        {(isMenuOpen || (typeof window !== 'undefined' && window.innerWidth > 768)) && (
+          <motion.aside 
+            initial={{ x: -300 }}
+            animate={{ x: 0 }}
+            exit={{ x: -300 }}
+            className={`fixed inset-y-0 left-0 z-40 w-72 bg-[#003366] text-white flex flex-col md:relative md:translate-x-0 shadow-2xl md:shadow-none h-full overflow-hidden ${isMenuOpen ? 'block' : 'hidden md:flex'}`}
+          >
+            <div className="p-6 flex items-center gap-3 shrink-0">
+              <Activity className="text-[#ffcc00]" size={32} />
+              <h1 className="font-black text-xl italic uppercase tracking-tighter">Monitor <span className="block text-[10px] text-blue-300 tracking-widest uppercase font-bold">Transparência</span></h1>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto px-6 space-y-2">
+              <button 
+                onClick={() => { setActiveTab('dashboard'); setIsMenuOpen(false); }}
+                className={`w-full flex items-center gap-4 p-4 rounded-xl font-black transition-all ${activeTab === 'dashboard' ? 'bg-[#ffcc00] text-[#003366] shadow-lg scale-[1.02]' : 'text-blue-100 hover:bg-white/5'}`}
+              >
+                <LayoutDashboard size={20} /> Painel Geral
+              </button>
+              <button 
+                onClick={() => { setActiveTab('impostometro'); setIsMenuOpen(false); }}
+                className={`w-full flex items-center gap-4 p-4 rounded-xl font-black transition-all ${activeTab === 'impostometro' ? 'bg-[#ffcc00] text-[#003366] shadow-lg scale-[1.02]' : 'text-blue-100 hover:bg-white/5'}`}
+              >
+                <TrendingUp size={20} /> Impostômetro 2026
+              </button>
+            </nav>
+
+            <div className="p-6 border-t border-white/10 text-center shrink-0 bg-[#002b55]">
+               <p className="text-[10px] text-blue-200/40 uppercase font-bold italic mb-2 tracking-widest">Idealizado por</p>
+               <div className="bg-white/5 py-3 rounded-xl font-bold italic text-sm text-white border border-white/5 uppercase tracking-tighter">
+                 Rodrigo Morais de Menezes
+               </div>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* CONTEÚDO PRINCIPAL RESTAURADO */}
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-slate-50 scroll-smooth">
+        <div className="max-w-7xl mx-auto space-y-6 md:space-y-8">
+          
+          {activeTab === 'dashboard' ? (
+            <>
+              {/* GRID DE CARDS COM DADOS E FONTES OFICIAIS */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <StatCard
+                  title="Fila Nacional"
+                  value="2,985 Mi"
+                  subtitle="Requerimentos totais"
+                  icon={Users}
+                  trend={-8.0}
+                  sourceLabel="Poder360 (Tag INSS)"
+                  sourceUrl="https://www.poder360.com.br/tag/inss/"
+                />
+                <StatCard
+                  title="Meta do Governo"
+                  value="1,3 Mi"
+                  subtitle="Objetivo até dez/2026"
+                  icon={Clock}
+                  sourceLabel="Min. da Previdência"
+                  sourceUrl="https://www.gov.br/previdencia/pt-br"
+                />
+                <StatCard
+                  title="Agências Ativas"
+                  value="1.583"
+                  subtitle="Unidades no Brasil"
+                  icon={MapPin}
+                  sourceLabel="INSS (gov.br/inss)"
+                  sourceUrl="https://www.gov.br/inss/pt-br/canais_atendimento"
+                />
+                <StatCard
+                  title="Conclusão"
+                  value="92%"
+                  subtitle="Índice de resolução"
+                  icon={ThumbsUp}
+                  trend={3.1}
+                  sourceLabel="Transparência INSS"
+                  sourceUrl="https://www.gov.br/inss/pt-br"
+                />
+              </div>
+
+              {/* RANKING E BUSCA DE CIDADES */}
+              <RankingSection />
+
+              {/* GRÁFICOS DE TRANSPARÊNCIA E DIREITOS DO SEGURADO */}
+              <InssAnalyticsSection />
+
+              {/* MATÉRIAS ATUALIZADAS DA IMPRENSA SOBRE O INSS */}
+              <LivePressHighlightCard />
+            </>
+          ) : (
+            <ImpostometroSection />
+          )}
+
+        </div>
+      </main>
+    </div>
+  );
+}
