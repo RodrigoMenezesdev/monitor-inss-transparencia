@@ -12,13 +12,15 @@ import {
   TrendingUp,
   Info,
   Activity,
-  ThumbsUp,
   ExternalLink,
   Menu,
   X,
   LayoutDashboard,
   Search,
-  RefreshCw
+  RefreshCw,
+  Globe,
+  Copy,
+  Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ImpostometroSection } from './components/ImpostometroSection';
@@ -443,75 +445,111 @@ const RankingSection = () => {
 };
 
 
+const PROJECT_PUBLIC_URL = 'https://rodrigomenezesdev.github.io/monitor-inss-transparencia/';
+const PROJECT_PUBLIC_DOMAIN = 'rodrigomenezesdev.github.io/monitor-inss-transparencia/';
+const DATA_REVISION_STAMP = 'Atualizado em: 18/12/2026 — Dados sujeitos a revisão oficial';
+
 // --- Componente de Card de Estatística ---
-const StatCard = ({ title, value, subtitle, icon: Icon, trend, sourceLabel, sourceUrl }: {
+const StatCard = ({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  complementaryLabel,
+  complementaryTone = 'navy',
+  isVerificationState = false,
+  actionLink,
+  sourceLabel,
+  sourceUrl,
+}: {
   title: string;
   value: string | number;
   subtitle: string;
-  icon: any;
-  trend?: number;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  complementaryLabel?: string;
+  complementaryTone?: 'emerald' | 'amber' | 'navy';
+  isVerificationState?: boolean;
+  actionLink?: { label: string; url: string };
   sourceLabel?: string;
   sourceUrl?: string;
 }) => {
-  const isAgenciaCard = title.toLowerCase().includes("agência");
+  const toneClasses =
+    complementaryTone === 'emerald'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : complementaryTone === 'amber'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : 'bg-blue-50 text-[#003366] border-blue-200';
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between min-h-[180px]"
+      className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between min-h-[210px]"
     >
-      <div className="flex justify-between items-start mb-4">
-        <div className="p-2 bg-slate-50 text-slate-400 rounded-xl shadow-sm border border-slate-100">
+      <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
+        <div className="p-2 bg-slate-50 text-[#003366] rounded-xl shadow-sm border border-slate-100 shrink-0">
           <Icon size={20} />
         </div>
 
-        <div className="flex items-center gap-2">
-          {isAgenciaCard ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {complementaryLabel && (
+            <span
+              className={`inline-flex items-center px-2.5 py-1 rounded-md border text-[11px] font-bold tabular-nums ${toneClasses}`}
+            >
+              {complementaryLabel}
+            </span>
+          )}
+          {actionLink && (
             <a
-              href="https://www.google.com/maps/search/agencia+inss"
+              href={actionLink.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-600 hover:text-white transition-all border border-emerald-100 shadow-sm group"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-600 hover:text-white transition-all border border-emerald-100 shadow-sm"
             >
               <MapPin size={14} />
-              <span className="text-[10px] font-bold uppercase tracking-tight">Ver Mapa</span>
+              <span className="text-[10px] font-bold uppercase tracking-tight">{actionLink.label}</span>
             </a>
-          ) : (
-            trend !== undefined && (
-              <div className={`flex items-center text-xs font-bold ${trend < 0 ? 'text-emerald-600' : 'text-rose-600'} bg-slate-50 px-2 py-1 rounded-md border border-slate-100`}>
-                {trend < 0 ? <TrendingDown size={14} className="mr-1" /> : <TrendingUp size={14} className="mr-1" />}
-                {Math.abs(trend)}%
-              </div>
-            )
           )}
         </div>
       </div>
-      
-      <div className="space-y-1">
-        <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{title}</h3>
-        <div className="flex items-baseline">
-          <span className="text-3xl font-black text-slate-900 tracking-tighter tabular-nums">{value}</span>
+
+      <div className="space-y-1.5">
+        <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-snug">{title}</h3>
+        <div className="flex items-baseline gap-2">
+          <span
+            className={`font-black tracking-tighter tabular-nums ${
+              isVerificationState
+                ? 'text-lg sm:text-xl text-[#003366] leading-tight'
+                : 'text-3xl sm:text-[32px] text-slate-900'
+            }`}
+          >
+            {value}
+          </span>
         </div>
-        <p className="text-xs text-slate-400 font-medium">{subtitle}</p>
+        <p className="text-xs text-slate-500 font-medium leading-relaxed">{subtitle}</p>
       </div>
 
-      {sourceLabel && sourceUrl && (
-        <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-[11px] text-slate-400 font-medium shrink-0">Fonte:</span>
-          <a
-            href={sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] font-bold text-[#003366] hover:text-[#0056b3] hover:underline flex items-center gap-1 truncate"
-            title={`Abrir fonte: ${sourceLabel}`}
-          >
-            <span className="truncate">{sourceLabel}</span>
-            <ExternalLink size={11} className="shrink-0" />
-          </a>
-        </div>
-      )}
+      <div className="pt-3 mt-4 border-t border-slate-100 space-y-2">
+        {sourceLabel && sourceUrl && (
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[11px] text-slate-400 font-medium shrink-0">Fonte:</span>
+            <a
+              href={sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-bold text-[#003366] hover:text-[#0056b3] hover:underline flex items-center gap-1 text-right"
+              title={`Abrir fonte: ${sourceLabel}`}
+            >
+              <span className="break-words">{sourceLabel}</span>
+              <ExternalLink size={11} className="shrink-0" />
+            </a>
+          </div>
+        )}
+        <p className="text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 leading-snug">
+          {DATA_REVISION_STAMP}
+        </p>
+      </div>
     </motion.div>
   );
 };
@@ -560,7 +598,7 @@ const SobreAppSection = ({ onNavigate }: { onNavigate: (tab: 'dashboard' | 'impo
       className="space-y-8"
     >
       {/* Cabeçalho principal azul e amarelo */}
-      <div className="bg-[#003366] p-8 md:p-12 rounded-[2.5rem] shadow-2xl text-white relative overflow-hidden">
+      <div className="bg-[#003366] p-6 sm:p-8 md:p-12 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl text-white relative overflow-hidden">
         <div className="absolute top-0 right-0 w-72 h-72 bg-amber-400/15 blur-[100px] rounded-full -mr-32 -mt-32" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-400/10 blur-[100px] rounded-full -ml-32 -mb-32" />
 
@@ -602,8 +640,47 @@ const SobreAppSection = ({ onNavigate }: { onNavigate: (tab: 'dashboard' | 'impo
         </div>
       </div>
 
+      {/* Diferença entre Estoque Pendente e Fluxo Mensal */}
+      <div className="bg-white p-6 sm:p-8 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
+        <div className="space-y-2">
+          <h3 className="text-xl md:text-2xl font-black text-[#003366] uppercase italic tracking-tighter">
+            Estoque Pendente vs. Fluxo Mensal: entenda a diferença
+          </h3>
+          <div className="h-1 w-16 bg-[#ffcc00] rounded-full" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-6 rounded-2xl bg-[#003366] text-white space-y-2.5">
+            <span className="inline-block px-2.5 py-1 rounded-md bg-[#ffcc00] text-[#003366] text-[11px] font-black uppercase tracking-wider">
+              Estoque Pendente · 1,231 Mi
+            </span>
+            <h4 className="font-black text-lg text-white">Fila Nacional (Pedidos em Análise)</h4>
+            <p className="text-sm text-blue-100 leading-relaxed">
+              É o total acumulado de requerimentos que ainda aguardam conclusão ou resposta do INSS em determinado momento
+              (referência nov/2026, com tempo médio de <strong className="text-[#ffcc00]">21 dias</strong> no balanço de
+              dez/2026 da Agência Brasil / CNPS).
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <span className="inline-block px-2.5 py-1 rounded-md bg-[#003366] text-[#ffcc00] text-[11px] font-black uppercase tracking-wider">
+              Fluxo Mensal · 1,3 Mi / mês
+            </span>
+            <h4 className="font-black text-lg text-[#003366]">Novos Requerimentos por Mês</h4>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Representa o volume médio mensal de novos pedidos que chegam todos os meses ao INSS (Ministério da Previdência / Gov.br).
+              Portanto, <strong className="text-slate-900">1,3 Mi</strong> mede a entrada mensal contínua de solicitações, e não uma meta estática da fila.
+            </p>
+          </div>
+        </div>
+
+        <p className="text-xs text-slate-500 font-medium">
+          {DATA_REVISION_STAMP} · Rede de Agências Ativas exibida como &ldquo;A confirmar / dado legado&rdquo; até validação oficial no portal gov.br/inss.
+        </p>
+      </div>
+
       {/* Principais recursos */}
-      <div className="bg-white p-8 md:p-10 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
+      <div className="bg-white p-6 sm:p-8 md:p-10 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
         <div className="space-y-2">
           <h3 className="text-xl md:text-2xl font-black text-[#003366] uppercase italic tracking-tighter">
             Principais recursos
@@ -668,6 +745,29 @@ const SobreAppSection = ({ onNavigate }: { onNavigate: (tab: 'dashboard' | 'impo
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'impostometro' | 'sobre'>('dashboard');
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyLink = useCallback(async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(PROJECT_PUBLIC_URL);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = PROJECT_PUBLIC_URL;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2600);
+    } catch {
+      // Silencioso caso o navegador bloqueie acesso à área de transferência
+    }
+  }, []);
 
   const sidebarNavContent = (
     <>
@@ -712,39 +812,48 @@ export default function App() {
         </button>
       </nav>
 
-      <div className="p-6 border-t border-white/10 text-center shrink-0 bg-[#002b55]">
-        <p className="text-[10px] text-blue-200/40 uppercase font-bold italic mb-2 tracking-widest">Idealizado por</p>
-        <div className="bg-white/5 py-3 rounded-xl font-bold italic text-sm text-white border border-white/5 uppercase tracking-tighter">
+      <div className="p-5 border-t border-white/10 text-center shrink-0 bg-[#002b55] space-y-2.5">
+        <p className="text-[10px] text-blue-200/40 uppercase font-bold italic tracking-widest">Idealizado por</p>
+        <div className="bg-white/5 py-2.5 px-3 rounded-xl font-bold italic text-sm text-white border border-white/5 uppercase tracking-tighter">
           Rodrigo Morais de Menezes
         </div>
+        <a
+          href={PROJECT_PUBLIC_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#ffcc00] hover:underline break-all leading-snug"
+        >
+          <span>{PROJECT_PUBLIC_DOMAIN}</span>
+          <ExternalLink size={11} className="shrink-0" />
+        </a>
       </div>
     </>
   );
 
   return (
-    <div className="h-screen w-screen bg-slate-50 flex flex-col md:flex-row font-sans overflow-hidden">
+    <div className="min-h-[100dvh] md:h-[100dvh] w-full max-w-full bg-slate-50 flex flex-col md:flex-row font-sans overflow-x-hidden md:overflow-hidden">
       
       {/* HEADER MOBILE */}
-      <div className="md:hidden bg-[#003366] text-white p-4 flex items-center justify-between shrink-0 z-50 shadow-lg">
-        <div className="flex items-center">
+      <div className="md:hidden bg-[#003366] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 z-50 shadow-lg sticky top-0">
+        <div className="flex items-center min-w-0">
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Abrir menu"
-            className="p-2 bg-white/10 rounded-lg mr-4 cursor-pointer"
+            className="p-2 bg-white/10 rounded-lg mr-3 cursor-pointer shrink-0"
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <div className="flex items-center gap-2">
-            <Activity className="text-[#ffcc00]" size={24} />
-            <span className="font-black uppercase tracking-tighter">Monitor</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <Activity className="text-[#ffcc00] shrink-0" size={22} />
+            <span className="font-black uppercase tracking-tighter text-sm sm:text-base truncate">Monitor INSS</span>
           </div>
         </div>
         <button
           type="button"
           onClick={() => { setActiveTab('sobre'); setIsMenuOpen(false); }}
           aria-label="Sobre o App"
-          className={`px-3 py-2 rounded-lg flex items-center gap-1.5 text-xs font-black transition-colors cursor-pointer ${
+          className={`px-3 py-2 rounded-lg flex items-center gap-1.5 text-xs font-black transition-colors cursor-pointer shrink-0 ${
             activeTab === 'sobre' ? 'bg-[#ffcc00] text-[#003366]' : 'bg-white/10 text-blue-100 hover:bg-white/20'
           }`}
         >
@@ -774,7 +883,7 @@ export default function App() {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'tween', duration: 0.2 }}
-              className="fixed inset-y-0 left-0 z-50 w-72 bg-[#003366] text-white flex flex-col md:hidden shadow-2xl h-full overflow-hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#003366] text-white flex flex-col md:hidden shadow-2xl h-full overflow-hidden"
             >
               {sidebarNavContent}
             </motion.aside>
@@ -782,47 +891,86 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* CONTEÚDO PRINCIPAL RESTAURADO */}
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto bg-slate-50 scroll-smooth">
+      {/* CONTEÚDO PRINCIPAL */}
+      <main className="flex-1 min-w-0 p-4 sm:p-5 md:p-8 overflow-y-auto overflow-x-hidden bg-slate-50 scroll-smooth">
         <div className="max-w-7xl mx-auto space-y-6 md:space-y-8">
-          
+
+          {/* CABEÇALHO EXTERNO / DOMÍNIO OFICIAL DO PROJETO + COPIAR LINK */}
+          <header className="bg-white px-4 sm:px-6 py-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-xs font-black uppercase tracking-wider text-[#003366]">
+                Monitor INSS: Transparência
+              </span>
+              <span className="text-[11px] font-semibold text-slate-500">
+                Referência: Dezembro/2026
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+              <a
+                href={PROJECT_PUBLIC_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-[#003366] hover:text-[#0056b3] hover:underline inline-flex items-start sm:items-center gap-1.5 break-all leading-snug"
+              >
+                <Globe size={14} className="shrink-0 mt-0.5 sm:mt-0 text-[#003366]" />
+                <span>{PROJECT_PUBLIC_DOMAIN}</span>
+                <ExternalLink size={12} className="shrink-0 mt-0.5 sm:mt-0" />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 border ${
+                  copiedLink
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-[#003366] hover:bg-[#002852] text-[#ffcc00] border-[#003366]'
+                }`}
+              >
+                {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedLink ? 'Link copiado!' : 'Copiar link do App'}</span>
+              </button>
+            </div>
+          </header>
+
           {activeTab === 'dashboard' && (
             <>
-              {/* GRID DE CARDS COM DADOS E FONTES OFICIAIS */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {/* GRID DE CARDS COM DADOS DEZ/2026 E FONTES OFICIAIS */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                 <StatCard
-                  title="Fila Nacional"
-                  value="2,985 Mi"
-                  subtitle="Requerimentos totais"
+                  title="Fila Nacional (Estoque Pendente)"
+                  value="1,231 Mi"
+                  subtitle="Requerimentos pendentes (ref. nov/2026)"
                   icon={Users}
-                  trend={-8.0}
-                  sourceLabel="Poder360 (Tag INSS)"
-                  sourceUrl="https://www.poder360.com.br/tag/inss/"
+                  complementaryLabel="Tempo médio: 21 dias"
+                  complementaryTone="emerald"
+                  sourceLabel="Agência Brasil / CNPS (balanço dez/2026)"
+                  sourceUrl="https://agenciabrasil.ebc.com.br/"
                 />
                 <StatCard
-                  title="Meta do Governo"
+                  title="Fluxo Mensal de Pedidos"
                   value="1,3 Mi"
-                  subtitle="Objetivo até dez/2026"
+                  subtitle="Volume médio mensal de novos requerimentos"
                   icon={Clock}
-                  sourceLabel="Min. da Previdência"
+                  complementaryLabel="Entradas mensais"
+                  complementaryTone="navy"
+                  sourceLabel="Ministério da Previdência / Gov.br"
                   sourceUrl="https://www.gov.br/previdencia/pt-br"
                 />
                 <StatCard
                   title="Agências Ativas"
-                  value="1.583"
-                  subtitle="Unidades no Brasil"
+                  value="Verificar em gov.br/inss"
+                  subtitle="Dado legado (1.583) aguardando validação oficial no portal do INSS"
                   icon={MapPin}
-                  sourceLabel="INSS (gov.br/inss)"
+                  isVerificationState
+                  complementaryLabel="A confirmar / dado legado"
+                  complementaryTone="amber"
+                  actionLink={{
+                    label: 'Ver Mapa',
+                    url: 'https://www.google.com/maps/search/agencia+inss',
+                  }}
+                  sourceLabel="Portal gov.br/inss"
                   sourceUrl="https://www.gov.br/inss/pt-br/canais_atendimento"
-                />
-                <StatCard
-                  title="Conclusão"
-                  value="92%"
-                  subtitle="Índice de resolução"
-                  icon={ThumbsUp}
-                  trend={3.1}
-                  sourceLabel="Transparência INSS"
-                  sourceUrl="https://www.gov.br/inss/pt-br"
                 />
               </div>
 
@@ -843,8 +991,53 @@ export default function App() {
             <SobreAppSection onNavigate={(tab) => setActiveTab(tab)} />
           )}
 
+          {/* RODAPÉ TRANSPARENTE COM LINK OFICIAL E BOTÃO COPIAR */}
+          <footer className="bg-white px-5 py-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+            <div className="space-y-1">
+              <p className="font-bold text-[#003366]">{DATA_REVISION_STAMP}</p>
+              <a
+                href={PROJECT_PUBLIC_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-slate-600 hover:text-[#003366] hover:underline inline-flex items-center gap-1 break-all"
+              >
+                <span>{PROJECT_PUBLIC_URL}</span>
+                <ExternalLink size={11} className="shrink-0" />
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 border ${
+                copiedLink
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-slate-100 hover:bg-[#003366] hover:text-[#ffcc00] text-[#003366] border-slate-200'
+              }`}
+            >
+              {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedLink ? 'Link copiado!' : 'Copiar link do App'}</span>
+            </button>
+          </footer>
+
         </div>
       </main>
+
+      {/* AVISO FLUTUANTE AO COPIAR LINK */}
+      <AnimatePresence>
+        {copiedLink && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 bg-[#003366] text-[#ffcc00] px-4 py-2.5 rounded-xl shadow-xl border border-[#ffcc00]/40 text-xs font-black flex items-center gap-2"
+          >
+            <Check size={15} />
+            <span>Link copiado!</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

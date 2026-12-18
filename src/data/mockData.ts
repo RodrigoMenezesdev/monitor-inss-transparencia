@@ -107,12 +107,12 @@ export const MOCK_BENEFITS: BenefitData[] = [
 ];
 
 export const QUEUE_EVOLUTION_2026: QueueMonthData[] = [
-  { mes: 'Out/25', fila_milhoes: 3.31, meta_milhoes: 1.3 },
-  { mes: 'Nov/25', fila_milhoes: 3.24, meta_milhoes: 1.3 },
-  { mes: 'Dez/25', fila_milhoes: 3.18, meta_milhoes: 1.3 },
-  { mes: 'Jan/26', fila_milhoes: 3.12, meta_milhoes: 1.3 },
-  { mes: 'Fev/26', fila_milhoes: 3.05, meta_milhoes: 1.3 },
-  { mes: 'Mar/26', fila_milhoes: 2.985, meta_milhoes: 1.3 },
+  { mes: 'Jun/26', fila_milhoes: 1.62, meta_milhoes: 1.3 },
+  { mes: 'Jul/26', fila_milhoes: 1.54, meta_milhoes: 1.3 },
+  { mes: 'Ago/26', fila_milhoes: 1.46, meta_milhoes: 1.3 },
+  { mes: 'Set/26', fila_milhoes: 1.39, meta_milhoes: 1.3 },
+  { mes: 'Out/26', fila_milhoes: 1.31, meta_milhoes: 1.3 },
+  { mes: 'Nov/26', fila_milhoes: 1.231, meta_milhoes: 1.3 },
 ];
 
 export const QUEUE_BOTTLENECKS: BottleneckData[] = [
@@ -192,7 +192,8 @@ export const LEGAL_PRIORITIES: LegalPriorityItem[] = [
 ];
 
 export const GLOBAL_METRICS = {
-  total_fila: 2985000,
-  tempo_medio_nacional: 68,
-  tendencia_mes: -8.0,
+  total_fila: 1231000,
+  fluxo_mensal: 1300000,
+  tempo_medio_nacional: 21,
+  referencia: 'nov/2026 (balanço dez/2026)',
 };

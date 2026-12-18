@@ -19,8 +19,9 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
+import skylineBg from '../assets/images/impostometro_skyline_bg_1797532027663.jpg';
 
-const SKYLINE_BG = '/src/assets/images/impostometro_skyline_bg_1797532027663.jpg';
+const SKYLINE_BG = skylineBg;
 
 // Dados oficiais calibrados a partir do Impostômetro (ACSP/IBPT) para 17/12/2026
 // Âncora: 2026-12-17T00:00:00 (Brasília UTC-3) -> Valor base R$ 3.934.121.096.560,14 | Incremento R$ 145.455,7576 / seg
@@ -369,7 +370,7 @@ export const ImpostometroSection: React.FC = () => {
                   Impostômetro
                 </span>
                 <span className="text-[11px] text-slate-300/80 font-medium tracking-wide">
-                  Brasil · {isLiveSource && lastSyncedAt ? `Ao vivo · Atualizado às ${lastSyncedAt}` : 'Arrecadação em Tempo Real'}
+                  Brasil · {isLiveSource && lastSyncedAt ? `Sincronizado às ${lastSyncedAt}` : 'Estimativa estatística (base ACSP/IBPT)'}
                 </span>
               </div>
             </div>
@@ -618,47 +619,68 @@ export const ImpostometroSection: React.FC = () => {
           <div className="lg:col-span-5 flex flex-col gap-6">
             {/* Velocidade de Arrecadação */}
             <div className="bg-white rounded border border-slate-200 p-6">
-              <h3 className="font-display font-bold text-base text-[#32323c] pb-3 mb-4 border-b border-slate-200">
-                Ritmo de Arrecadação em 2026
-              </h3>
+              <div className="pb-3 mb-4 border-b border-slate-200 space-y-1">
+                <h3 className="font-display font-bold text-base text-[#32323c]">
+                  Ritmo de Arrecadação em 2026
+                </h3>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  Estimativa estatística (base ACSP/Impostômetro — sem conexão em tempo real)
+                </p>
+              </div>
               <div className="divide-y divide-slate-100">
-                <div className="py-3 flex items-center justify-between">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="text-sm text-slate-600 font-medium">Por Segundo</span>
                   <span className="font-mono font-bold text-[#24817d] text-base tabular-nums">
                     {formatCurrency(brasilAnchor.incrementPerSec)}
                   </span>
                 </div>
-                <div className="py-3 flex items-center justify-between">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="text-sm text-slate-600 font-medium">Por Minuto</span>
                   <span className="font-mono font-bold text-[#32323c] text-base tabular-nums">
                     {formatCurrency(brasilAnchor.incrementPerSec * 60)}
                   </span>
                 </div>
-                <div className="py-3 flex items-center justify-between">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="text-sm text-slate-600 font-medium">Por Hora</span>
                   <span className="font-mono font-bold text-[#32323c] text-base tabular-nums">
                     {formatCurrency(brasilAnchor.incrementPerSec * 3600)}
                   </span>
                 </div>
               </div>
+              <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+                Os valores por segundo, minuto e hora são médias calculadas estatisticamente a partir da taxa média anual, não representando uma leitura ao vivo via API oficial.
+              </p>
+              <p className="mt-2 text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">
+                Atualizado em: 18/12/2026 — Dados sujeitos a revisão oficial
+              </p>
             </div>
 
             {/* Destaques / Notícias do Portal */}
-            <div className="bg-white rounded border border-slate-200 p-6 flex-1">
-              <h3 className="font-display font-bold text-base text-[#32323c] pb-3 mb-3 border-b border-slate-200">
-                Destaques ACSP / Impostômetro
-              </h3>
-              <ul className="divide-y divide-slate-100 text-sm">
-                <li className="py-2.5 text-slate-700 font-medium">
-                  Impostômetro ultrapassa marca de R$ 3,93 trilhões em dezembro de 2026
-                </li>
-                <li className="py-2.5 text-slate-700 font-medium">
-                  São Paulo concentra 37,39% de toda a arrecadação tributária nacional
-                </li>
-                <li className="py-2.5 text-slate-700 font-medium">
-                  Gasto Brasil supera R$ 5 trilhões em despesas públicas no acumulado do ano
-                </li>
-              </ul>
+            <div className="bg-white rounded border border-slate-200 p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="pb-3 mb-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display font-bold text-base text-[#32323c]">
+                    Destaques ACSP / Impostômetro
+                  </h3>
+                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
+                    Resumo informativo de referência (dez/2026)
+                  </span>
+                </div>
+                <ul className="divide-y divide-slate-100 text-sm">
+                  <li className="py-2.5 text-slate-700 font-medium">
+                    Impostômetro ultrapassa marca de R$ 3,93 trilhões em dezembro de 2026
+                  </li>
+                  <li className="py-2.5 text-slate-700 font-medium">
+                    São Paulo concentra 37,39% de toda a arrecadação tributária nacional
+                  </li>
+                  <li className="py-2.5 text-slate-700 font-medium">
+                    Gasto Brasil supera R$ 5 trilhões em despesas públicas no acumulado do ano
+                  </li>
+                </ul>
+              </div>
+              <p className="mt-3 pt-2 border-t border-slate-100 text-[10px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 rounded px-2.5 py-1.5">
+                Atualizado em: 18/12/2026 — Dados sujeitos a revisão oficial
+              </p>
             </div>
           </div>
         </div>
@@ -799,8 +821,9 @@ export const ImpostometroSection: React.FC = () => {
       </div>
 
       {/* RODAPÉ INSTITUCIONAL */}
-      <footer className="bg-[#32323c] text-slate-300 text-xs px-6 py-4 text-center">
-        Referência visual e metodológica: Impostômetro ACSP / IBPT · Dados calibrados para 2026
+      <footer className="bg-[#32323c] text-slate-300 text-xs px-6 py-4 text-center space-y-1">
+        <p>Referência visual e metodológica: Impostômetro ACSP / IBPT · Dados calibrados para 2026</p>
+        <p className="text-[11px] text-slate-400">Atualizado em: 18/12/2026 — Dados sujeitos a revisão oficial</p>
       </footer>
     </div>
   );

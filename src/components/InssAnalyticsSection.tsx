@@ -155,17 +155,17 @@ export const InssAnalyticsSection: React.FC = () => {
                 Dentro do prazo legal
               </span>
             </div>
-            <span className="font-mono text-slate-400">Ref: Mar/2026</span>
+            <span className="font-mono text-slate-400">Ref: Nov/2026 (estimativas por espécie)</span>
           </div>
         </div>
 
-        {/* Evolução da Fila vs Meta & Gargalos */}
+        {/* Evolução do Estoque vs Fluxo Mensal & Gargalos */}
         <div className="lg:col-span-5 bg-white p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col justify-between gap-6">
           <div>
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
               <h3 className="text-lg font-black text-slate-900 flex items-center gap-2 uppercase italic tracking-tighter">
                 <TrendingDown size={20} className="text-emerald-600" />
-                Evolução da Fila vs. Meta
+                Estoque vs. Fluxo Mensal
               </h3>
               <a
                 href="https://www.gov.br/previdencia/pt-br/assuntos/previdencia-social/Dados-estatisticos-previdencia-social-e-inss"
@@ -192,9 +192,9 @@ export const InssAnalyticsSection: React.FC = () => {
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                   <XAxis dataKey="mes" tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis domain={[1, 3.6]} tick={{ fontSize: 11, fill: '#64748b' }} unit="M" />
+                  <YAxis domain={[0.9, 1.8]} tick={{ fontSize: 11, fill: '#64748b' }} unit="M" />
                   <Tooltip
-                    formatter={(value: number) => [`${value.toFixed(3)} Mi`, 'Fila total']}
+                    formatter={(value: number) => [`${value.toFixed(3)} Mi`, 'Estoque pendente']}
                     contentStyle={{
                       borderRadius: '10px',
                       borderColor: '#e2e8f0',
@@ -206,7 +206,7 @@ export const InssAnalyticsSection: React.FC = () => {
                     stroke="#d97706"
                     strokeDasharray="4 4"
                     label={{
-                      value: 'Meta Dez/26: 1,3 Mi',
+                      value: 'Fluxo mensal médio: 1,3 Mi',
                       position: 'insideTopRight',
                       fill: '#b45309',
                       fontSize: 11,
